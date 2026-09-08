@@ -182,6 +182,87 @@
             height: 16px;
         }
 
+        /* EMAIL CAPTURE CARD */
+        .capture-card {
+            background: var(--cream);
+            border-radius: 16px;
+            padding: 22px 20px;
+            box-shadow: 0 8px 18px rgba(43, 20, 20, 0.18);
+            text-align: center;
+        }
+
+        .capture-card h2 {
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 600;
+            font-size: 22px;
+            color: var(--ink);
+            margin: 0 0 6px;
+        }
+
+        .capture-card p {
+            font-size: 13px;
+            color: #6b5852;
+            margin: 0 0 16px;
+            line-height: 1.4;
+        }
+
+        .capture-form {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .capture-form input[type="email"] {
+            padding: 13px 16px;
+            border-radius: 10px;
+            border: 1px solid var(--muted);
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            outline: none;
+            background: #fff;
+            color: var(--ink);
+        }
+
+        .capture-form input[type="email"]:focus {
+            border-color: var(--grad-mid);
+        }
+
+        .capture-form button {
+            padding: 13px 16px;
+            border-radius: 10px;
+            border: none;
+            background: var(--grad-mid);
+            color: #fff;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+
+        .capture-form button:hover {
+            background: var(--grad-start);
+        }
+
+        .capture-form button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .capture-status {
+            font-size: 12px;
+            margin-top: 10px;
+            min-height: 16px;
+        }
+
+        .capture-status.success {
+            color: #3f7a4a;
+        }
+
+        .capture-status.error {
+            color: #b23b3b;
+        }
+
         footer {
             text-align: center;
             margin-top: 46px;
@@ -313,14 +394,67 @@
                         <path d="M9 6l6 6-6 6" />
                     </svg></span>
             </a>
-            <footer>
-                <p>for all other enquiries please contact</p>
-                <p> ✉️ ife@flowstate-talent.com </p>
-            </footer>
-
         </div>
 
+        <div class="divider"><span class="dot"></span></div>
+
+        <div class="section-label">Join the Mailing List</div>
+        <div class="capture-card">
+            <h2>Free Pull Up Guide</h2>
+            <p>Join my mailing list and I'll send you my free beginner's guide to your first pull up! (PDF)</p>
+            <form class="capture-form" id="leadForm">
+                <input type="email" id="leadEmail" placeholder="you@email.com" required>
+                <button type="submit" id="leadSubmit">Join & Get the Guide</button>
+            </form>
+            <div class="capture-status" id="leadStatus"></div>
+        </div>
+
+        <footer>
+            <p>for all other enquiries please contact</p>
+            <p> ✉️ ife@flowstate-talent.com </p>
+        </footer>
+
     </div>
+
+    <script>
+        // Google Apps Script Web App URL
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxzwfgA0pMhUeurLhYeQGwzJKt-lhaFK5ZmghIkno4XpBxRqXh40GMEmi3TgEcfLyKD/exec";
+        const TOKEN = "PINEAPPLE";
+
+        const form = document.getElementById("leadForm");
+        const status = document.getElementById("leadStatus");
+        const submitBtn = document.getElementById("leadSubmit");
+
+        form.addEventListener("submit", async function (e) {
+            e.preventDefault();
+            const email = document.getElementById("leadEmail").value.trim();
+            if (!email) return;
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = "Sending...";
+            status.textContent = "";
+            status.className = "capture-status";
+
+            try {
+                await fetch(SCRIPT_URL, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                    body: "email=" + encodeURIComponent(email) + "&token=" + encodeURIComponent(TOKEN)
+                });
+
+                status.textContent = "You're on the list! Guide's on its way.";
+                status.className = "capture-status success";
+                form.reset();
+            } catch (err) {
+                status.textContent = "Something went wrong — try again?";
+                status.className = "capture-status error";
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = "Join & Get the Guide";
+            }
+        });
+    </script>
 
 </body>
 
